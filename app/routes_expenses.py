@@ -31,7 +31,7 @@ def _check_amount(payload):
     try:
         amount = to_float(payload.get("amount"))
     except TypeError:
-        raise ValueError("amount")
+        raise ValueError("amount") from None
     if not _is_whole_rupees(amount):
         raise ValueError("amount")
     return amount

@@ -4,7 +4,6 @@ import pytest
 
 from tests.helpers import add_expense, make_group, settlement, transfer
 
-
 # --- groups
 
 def test_group_response_shape(client):

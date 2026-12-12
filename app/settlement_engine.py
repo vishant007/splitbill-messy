@@ -6,7 +6,10 @@ from app.currency_utils import round_rupees
 def split_shares(amount, participants):
     """Whole rupees each. Each leftover rupee goes to the next earlier name."""
     base, extra = divmod(int(amount), len(participants))
-    return {person: Decimal(base + (1 if index < extra else 0)) for index, person in enumerate(participants)}
+    return {
+        person: Decimal(base + (1 if index < extra else 0))
+        for index, person in enumerate(participants)
+    }
 
 
 def balances_for(expenses, members):

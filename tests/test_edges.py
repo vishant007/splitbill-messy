@@ -3,7 +3,11 @@ from decimal import Decimal
 import pytest
 
 from app import config
+from app.currency_utils import as_money, round_rupees, to_float
+from app.models import transfer_payload
 from app.notifications import format_summary
+from app.routes_expenses import _check_expense
+from app.routes_groups import _require_name
 from app.settlement_engine import split_shares
 from tests.helpers import add_expense, make_group, transfer
 
@@ -79,3 +83,28 @@ def test_unexpected_errors_are_not_disguised_as_success(client, monkeypatch):
 
     monkeypatch.setattr("app.routes_groups.get_group", boom)
     assert client.get("/groups/1").status_code == 500
+
+
+def test_participants_must_be_a_list(client):
+    group_id = make_group(client, ["Asha", "Dev"])
+    assert add_expense(client, group_id, "Asha", "10.00", "Dev").status_code in (400, 422)
+
+
+@pytest.mark.parametrize("body", [[], "text", 7, None])
+def test_non_dict_bodies_are_refused_by_the_checkers(body):
+    with pytest.raises(ValueError):
+        _check_expense(body, ["Asha"])
+    with pytest.raises(ValueError):
+        _require_name(body)
+
+
+def test_currency_helpers():
+    assert to_float(" Rs 12.50 ") == 12.5
+    assert to_float("\u20b97") == 7.0
+    assert round_rupees("12.346") == 12.35
+    assert as_money("12.5") == "12.50"
+    assert as_money(12.345) == round(12.345, 2)
+
+
+def test_transfer_payload_shape():
+    assert transfer_payload("A", "B", "1.00") == {"from": "A", "to": "B", "amount": "1.00"}
